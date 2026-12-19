@@ -1,5 +1,6 @@
 package devforge.lsp.model.entity;
 
+import devforge.lsp.model.contract.Account;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
@@ -10,18 +11,14 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * Срочный депозит. Снять деньги можно только после окончания срока размещения.
- *
- * <p><b>Проблема (демонстрируется в блоке 3):</b> {@link #withdraw(BigDecimal)}
- * добавляет условие «срок истёк», которого нет в контракте {@link BankAccountEntity}.
- * Наследник требует от клиента больше, чем обещал базовый тип, — это
- * <i>усиление предусловия</i>, нарушение LSP.
+ * Срочный депозит. Снять деньги напрямую нельзя — только закрыть после
+ * наступления срока погашения и перевести сумму на целевой счёт.
  */
 @Entity
 @DiscriminatorValue("DEPOSIT")
 @Getter
 @NoArgsConstructor
-public class TermDepositAccountEntity extends BankAccountEntity {
+public class TermDepositAccountEntity extends AbstractAccountEntity {
 
     @Column(name = "maturity_date")
     private LocalDate maturityDate;
@@ -31,15 +28,26 @@ public class TermDepositAccountEntity extends BankAccountEntity {
         this.maturityDate = maturityDate;
     }
 
-    @Override
-    public void withdraw(BigDecimal amount) {
+    /**
+     * Закрытие депозита после наступления срока погашения.
+     * Переводит всю сумму депозита на целевой счёт.
+     *
+     * Предусловие: срок погашения наступил.
+     * Постусловие: баланс депозита стал 0, баланс целевого счёта
+     * увеличился на сумму депозита.
+     */
+    public void close(Account target) {
 
-        // Наследник вводит ДОПОЛНИТЕЛЬНОЕ условие, которого не было в базовом контракте
         if (LocalDate.now().isBefore(maturityDate)) {
-            throw new IllegalStateException("Нельзя снять деньги с депозита до наступления срока погашения: " + maturityDate);
+            throw new IllegalStateException("Депозит ещё не созрел, дата погашения: " + maturityDate);
         }
 
-        super.withdraw(amount);
+        if (this.balance.signum() <= 0) {
+            throw new IllegalStateException("Депозит уже закрыт");
+        }
+
+        target.deposit(this.balance);
+        this.balance = BigDecimal.ZERO;
     }
 
     @Override

@@ -6,10 +6,6 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
-/**
- * Обычный текущий счёт. Поведение полностью соответствует контракту
- * {@link BankAccountEntity}.
- */
 @Entity
 @DiscriminatorValue("CURRENT")
 @NoArgsConstructor

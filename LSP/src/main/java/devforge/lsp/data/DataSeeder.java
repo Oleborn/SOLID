@@ -11,10 +11,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Заполняет H2 тестовыми счетами при старте приложения.
- * Нужно, чтобы в Postman сразу были готовые ID для демонстрации.
- */
 @Component
 @RequiredArgsConstructor
 public class DataSeeder implements CommandLineRunner {
@@ -23,16 +19,20 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-
         if (accountRepository.count() > 0) {
             return;
         }
 
         CurrentAccountEntity alice = new CurrentAccountEntity("Alice", new BigDecimal("1000.00"));
-        CurrentAccountEntity bob   = new CurrentAccountEntity("Bob",   new BigDecimal("500.00"));
-        TermDepositAccountEntity charlie = new TermDepositAccountEntity(
-                "Charlie", new BigDecimal("5000.00"), LocalDate.now().plusDays(30));
 
-        accountRepository.saveAll(List.of(alice, bob, charlie));
+        CurrentAccountEntity bob   = new CurrentAccountEntity("Bob",   new BigDecimal("500.00"));
+
+        TermDepositAccountEntity charlie = new TermDepositAccountEntity(
+                "Charlie", new BigDecimal("5000.00"), LocalDate.now().plusDays(30));  // не созрел
+
+        TermDepositAccountEntity dave = new TermDepositAccountEntity(
+                "Dave", new BigDecimal("3000.00"), LocalDate.now().minusDays(1));     // созрел
+
+        accountRepository.saveAll(List.of(alice, bob, charlie, dave));
     }
 }
