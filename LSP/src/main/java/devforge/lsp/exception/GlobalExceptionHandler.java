@@ -24,4 +24,10 @@ public class GlobalExceptionHandler {
     }
 
     // IllegalStateException намеренно не обрабатываем — он должен уходить как HTTP 500.
+
+    @ExceptionHandler(SourceNotWithdrawableException.class)
+    public ResponseEntity<Map<String, String>> handleSourceNotWithdrawable(SourceNotWithdrawableException e) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(Map.of("error", e.getMessage()));
+    }
 }
