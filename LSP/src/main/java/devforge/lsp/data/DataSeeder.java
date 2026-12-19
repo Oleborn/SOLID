@@ -1,0 +1,38 @@
+package devforge.lsp.data;
+
+import devforge.lsp.model.entity.CurrentAccountEntity;
+import devforge.lsp.model.entity.TermDepositAccountEntity;
+import devforge.lsp.repository.AccountRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+/**
+ * Заполняет H2 тестовыми счетами при старте приложения.
+ * Нужно, чтобы в Postman сразу были готовые ID для демонстрации.
+ */
+@Component
+@RequiredArgsConstructor
+public class DataSeeder implements CommandLineRunner {
+
+    private final AccountRepository accountRepository;
+
+    @Override
+    public void run(String... args) {
+
+        if (accountRepository.count() > 0) {
+            return;
+        }
+
+        CurrentAccountEntity alice = new CurrentAccountEntity("Alice", new BigDecimal("1000.00"));
+        CurrentAccountEntity bob   = new CurrentAccountEntity("Bob",   new BigDecimal("500.00"));
+        TermDepositAccountEntity charlie = new TermDepositAccountEntity(
+                "Charlie", new BigDecimal("5000.00"), LocalDate.now().plusDays(30));
+
+        accountRepository.saveAll(List.of(alice, bob, charlie));
+    }
+}
