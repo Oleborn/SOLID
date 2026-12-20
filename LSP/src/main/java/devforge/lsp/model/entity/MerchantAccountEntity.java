@@ -1,5 +1,6 @@
 package devforge.lsp.model.entity;
 
+import devforge.lsp.exception.InsufficientFundsException;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
@@ -9,13 +10,10 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
 /**
- * Торговый счёт. При каждом зачислении удерживается комиссия эквайринга.
- *
- * <p><b>Проблема (демонстрируется в блоке 4):</b> {@link #deposit(BigDecimal)}
- * переопределён так, что на баланс зачисляется сумма за вычетом комиссии.
- * Базовый контракт {@link BankAccountEntity#deposit(BigDecimal)} обещает
- * «баланс увеличится ровно на {@code amount}».
- * Наследник обещает меньше — это <i>ослабление постусловия</i>, нарушение LSP.</p>
+ * Торговый счёт. {@link #deposit(BigDecimal)} — наследуется без изменений,
+ * выполняя базовый контракт. Удержание комиссии эквайринга — отдельная
+ * бизнес-операция {@link #applyAcquiringFee(BigDecimal)}, которая
+ * вызывается отдельным сервисом и фиксируется в журнале операций.
  */
 @Entity
 @DiscriminatorValue("MERCHANT")
@@ -27,6 +25,7 @@ public class MerchantAccountEntity extends BankAccountEntity {
     private BigDecimal acquiringFeeRate;
 
     public MerchantAccountEntity(String owner, BigDecimal initialBalance, BigDecimal acquiringFeeRate) {
+
         super(owner, initialBalance);
 
         if (acquiringFeeRate == null || acquiringFeeRate.signum() < 0) {
@@ -37,14 +36,28 @@ public class MerchantAccountEntity extends BankAccountEntity {
     }
 
     /**
-     * ПРОБЛЕМНОЕ переопределение: зачисляем меньше, чем просил клиент.
-     * Клиент передал 100, а на баланс пришло 98. Метод сообщает об успехе.
+     * Удержание комиссии эквайринга с суммы зачисления.
+     *
+     * <p>Это <b>отдельная бизнес-операция</b>, не часть {@code deposit()}.
+     * Клиент явно вызывает её, зная, что комиссия будет удержана.</p>
+     *
+     * <p><b>Постусловие:</b> {@code balance == oldBalance - grossAmount * acquiringFeeRate}.</p>
+     *
+     * @param grossAmount сумма зачисления, с которой рассчитывается комиссия
      */
-    @Override
-    public void deposit(BigDecimal amount) {
-        BigDecimal fee = amount.multiply(acquiringFeeRate);
-        BigDecimal net = amount.subtract(fee);
-        super.deposit(net);  // ← кредитуем net, а не amount
+    public void applyAcquiringFee(BigDecimal grossAmount) {
+
+        if (grossAmount == null || grossAmount.signum() <= 0) {
+            throw new IllegalArgumentException("Сумма зачисления должна быть положительной");
+        }
+
+        BigDecimal fee = grossAmount.multiply(acquiringFeeRate);
+
+        if (this.balance.compareTo(fee) < 0) {
+            throw new InsufficientFundsException("Недостаточно средств для удержания комиссии: баланс=" + balance + ", комиссия=" + fee);
+        }
+
+        this.balance = this.balance.subtract(fee);
     }
 
     @Override

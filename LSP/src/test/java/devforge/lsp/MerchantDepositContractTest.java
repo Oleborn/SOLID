@@ -31,4 +31,25 @@ class MerchantDepositContractTest {
         // Фактически: 1098.00 — комиссия 2% «исчезла» без следа.
         assertThat(merchant.getBalance()).isEqualByComparingTo("1100.00");
     }
+
+    @Test
+    void depositIsNowBaseContract() {
+        MerchantAccountEntity merchant = new MerchantAccountEntity(
+                "Shop LLC", new BigDecimal("1000.00"), new BigDecimal("0.02"));
+
+        merchant.deposit(new BigDecimal("100.00"));
+
+        assertThat(merchant.getBalance()).isEqualByComparingTo("1100.00");
+    }
+
+    @Test
+    void applyingAcquiringFeeDecreasesBalanceByFeeAmount() {
+        MerchantAccountEntity merchant = new MerchantAccountEntity(
+                "Shop LLC", new BigDecimal("1000.00"), new BigDecimal("0.02"));
+
+        merchant.deposit(new BigDecimal("100.00"));           // → 1100.00
+        merchant.applyAcquiringFee(new BigDecimal("100.00")); // -2 → 1098.00
+
+        assertThat(merchant.getBalance()).isEqualByComparingTo("1098.00");
+    }
 }
