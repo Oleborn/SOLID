@@ -9,12 +9,6 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
-/**
- * Торговый счёт. {@link #deposit(BigDecimal)} — наследуется без изменений,
- * выполняя базовый контракт. Удержание комиссии эквайринга — отдельная
- * бизнес-операция {@link #applyAcquiringFee(BigDecimal)}, которая
- * вызывается отдельным сервисом и фиксируется в журнале операций.
- */
 @Entity
 @DiscriminatorValue("MERCHANT")
 @Getter
@@ -35,16 +29,6 @@ public class MerchantAccountEntity extends BankAccountEntity {
         this.acquiringFeeRate = acquiringFeeRate;
     }
 
-    /**
-     * Удержание комиссии эквайринга с суммы зачисления.
-     *
-     * <p>Это <b>отдельная бизнес-операция</b>, не часть {@code deposit()}.
-     * Клиент явно вызывает её, зная, что комиссия будет удержана.</p>
-     *
-     * <p><b>Постусловие:</b> {@code balance == oldBalance - grossAmount * acquiringFeeRate}.</p>
-     *
-     * @param grossAmount сумма зачисления, с которой рассчитывается комиссия
-     */
     public void applyAcquiringFee(BigDecimal grossAmount) {
 
         if (grossAmount == null || grossAmount.signum() <= 0) {
@@ -53,11 +37,12 @@ public class MerchantAccountEntity extends BankAccountEntity {
 
         BigDecimal fee = grossAmount.multiply(acquiringFeeRate);
 
-        if (this.balance.compareTo(fee) < 0) {
-            throw new InsufficientFundsException("Недостаточно средств для удержания комиссии: баланс=" + balance + ", комиссия=" + fee);
+        if (getBalance().compareTo(fee) < 0) {
+            throw new InsufficientFundsException(
+                    "Недостаточно средств для удержания комиссии: баланс=" + getBalance() + ", комиссия=" + fee);
         }
 
-        this.balance = this.balance.subtract(fee);
+        debit(fee);
     }
 
     @Override

@@ -9,8 +9,8 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
 /**
- * Абстрактная база для всех счетов. Содержит общие поля и операцию пополнения.
- * Наследники решают, реализуют ли они {@link devforge.lsp.model.contract.WithdrawableAccount}.
+ * Абстрактная база для всех счетов.
+ * Хранит владельца и {@link Ledger} с балансом.
  */
 @Entity
 @Table(name = "accounts")
@@ -27,17 +27,17 @@ public abstract class AbstractAccountEntity implements Account {
     @Column(nullable = false)
     private String owner;
 
-    @Column(nullable = false, precision = 19, scale = 2)
-    protected BigDecimal balance;
+    @Embedded
+    private Ledger ledger;
 
     protected AbstractAccountEntity(String owner, BigDecimal initialBalance) {
-
-        if (initialBalance == null || initialBalance.signum() < 0) {
-            throw new IllegalArgumentException("Начальный баланс не может быть отрицательным");
-        }
-
         this.owner = owner;
-        this.balance = initialBalance;
+        this.ledger = new Ledger(initialBalance);
+    }
+
+    @Override
+    public BigDecimal getBalance() {
+        return ledger.getBalance();
     }
 
     @Override
@@ -47,6 +47,14 @@ public abstract class AbstractAccountEntity implements Account {
             throw new IllegalArgumentException("Сумма пополнения должна быть положительной");
         }
 
-        this.balance = this.balance.add(amount);
+        ledger.credit(amount);
+    }
+
+    /**
+     * Списание суммы без проверки доступности.
+     * Проверка — ответственность конкретного типа счёта (withdraw).
+     */
+    protected void debit(BigDecimal amount) {
+        ledger.debit(amount);
     }
 }
