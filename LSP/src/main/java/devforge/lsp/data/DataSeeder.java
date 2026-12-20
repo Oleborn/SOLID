@@ -1,6 +1,7 @@
 package devforge.lsp.data;
 
 import devforge.lsp.model.entity.CurrentAccountEntity;
+import devforge.lsp.model.entity.MerchantAccountEntity;
 import devforge.lsp.model.entity.TermDepositAccountEntity;
 import devforge.lsp.repository.AccountRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,15 +25,14 @@ public class DataSeeder implements CommandLineRunner {
         }
 
         CurrentAccountEntity alice = new CurrentAccountEntity("Alice", new BigDecimal("1000.00"));
-
         CurrentAccountEntity bob   = new CurrentAccountEntity("Bob",   new BigDecimal("500.00"));
-
         TermDepositAccountEntity charlie = new TermDepositAccountEntity(
-                "Charlie", new BigDecimal("5000.00"), LocalDate.now().plusDays(30));  // не созрел
-
+                "Charlie", new BigDecimal("5000.00"), LocalDate.now().plusDays(30));
         TermDepositAccountEntity dave = new TermDepositAccountEntity(
-                "Dave", new BigDecimal("3000.00"), LocalDate.now().minusDays(1));     // созрел
+                "Dave", new BigDecimal("3000.00"), LocalDate.now().minusDays(1));
+        MerchantAccountEntity shop = new MerchantAccountEntity(
+                "Shop LLC", new BigDecimal("1000.00"), new BigDecimal("0.02"));
 
-        accountRepository.saveAll(List.of(alice, bob, charlie, dave));
+        accountRepository.saveAll(List.of(alice, bob, charlie, dave, shop));
     }
 }

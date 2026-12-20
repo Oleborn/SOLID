@@ -55,7 +55,8 @@ public class TransferService {
     public TransferResultDto executeTransfer(
             WithdrawableAccount source,
             Account target,
-            BigDecimal amount) {
+            BigDecimal amount
+    ) {
 
         source.withdraw(amount);
         target.deposit(amount);

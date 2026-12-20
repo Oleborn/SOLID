@@ -31,18 +31,22 @@ public abstract class AbstractAccountEntity implements Account {
     protected BigDecimal balance;
 
     protected AbstractAccountEntity(String owner, BigDecimal initialBalance) {
+
         if (initialBalance == null || initialBalance.signum() < 0) {
             throw new IllegalArgumentException("Начальный баланс не может быть отрицательным");
         }
+
         this.owner = owner;
         this.balance = initialBalance;
     }
 
     @Override
     public void deposit(BigDecimal amount) {
+
         if (amount == null || amount.signum() <= 0) {
             throw new IllegalArgumentException("Сумма пополнения должна быть положительной");
         }
+
         this.balance = this.balance.add(amount);
     }
 }

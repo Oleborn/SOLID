@@ -23,13 +23,16 @@ public class BankAccountEntity extends AbstractAccountEntity implements Withdraw
 
     @Override
     public void withdraw(BigDecimal amount) {
+
         if (amount == null || amount.signum() <= 0) {
             throw new IllegalArgumentException("Сумма снятия должна быть положительной");
         }
+
         if (this.balance.compareTo(amount) < 0) {
             throw new InsufficientFundsException(
                     "Недостаточно средств: баланс=" + balance + ", запрошено=" + amount);
         }
+
         this.balance = this.balance.subtract(amount);
     }
 
