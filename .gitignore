@@ -46,3 +46,15 @@ OCP/mvnw
 OCP/mvnw.cmd
 OCP/.mvn
 
+LSP/HISTORY.md
+LSP/.gitattributes
+LSP/mvnw
+LSP/mvnw.cmd
+LSP/.mvn
+
+ISP/HISTORY.md
+ISP/.gitattributes
+ISP/mvnw
+ISP/mvnw.cmd
+ISP/.mvn
+
