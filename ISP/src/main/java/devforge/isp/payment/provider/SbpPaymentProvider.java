@@ -6,13 +6,15 @@ import org.springframework.stereotype.Component;
 
 /**
  * Провайдер СБП. Поддерживает оплату, статус и возврат.
- * Заморозка, сохранение карты и рекуррентные платежи не подключены.
- *
- * <p>Поскольку интерфейс {@link PaymentProvider} требует все восемь методов,
- * провайдер вынужден предоставлять заглушки для неподдерживаемых операций.</p>
+ * Заморозка, сохранение карты и рекуррентные платежи
+ * не поддерживаются — и соответствующие интерфейсы
+ * не реализуются. Заглушек нет.
  */
 @Component
-public class SbpPaymentProvider implements PaymentProvider {
+public class SbpPaymentProvider implements
+        Payable,
+        PaymentStatusReader,
+        Refundable {
 
     @Override
     public PaymentMethod method() {
@@ -32,30 +34,5 @@ public class SbpPaymentProvider implements PaymentProvider {
     @Override
     public void refund(Long paymentId) {
         // возврат через СБП
-    }
-
-    @Override
-    public void hold() {
-        throw new UnsupportedOperationException("Hold is not supported by SBP");
-    }
-
-    @Override
-    public void capture() {
-        throw new UnsupportedOperationException("Capture is not supported by SBP");
-    }
-
-    @Override
-    public void cancelHold() {
-        throw new UnsupportedOperationException("Cancel hold is not supported by SBP");
-    }
-
-    @Override
-    public void saveCard() {
-        throw new UnsupportedOperationException("Save card is not supported by SBP");
-    }
-
-    @Override
-    public void chargeRecurring() {
-        throw new UnsupportedOperationException("Recurring payments are not supported by SBP");
     }
 }

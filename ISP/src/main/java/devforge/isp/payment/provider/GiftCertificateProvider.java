@@ -5,11 +5,15 @@ import devforge.isp.payment.dictionary.PaymentStatus;
 import org.springframework.stereotype.Component;
 
 /**
- * Провайдер подарочных сертификатов. Поддерживает оплату, статус и возврат.
- * Заморозка и сохранение карты не поддерживаются.
+ * Провайдер подарочных сертификатов. Поддерживает оплату, статус
+ * и возврат. Заморозка, сохранение карты и рекуррентные платежи
+ * не поддерживаются — заглушек нет.
  */
 @Component
-public class GiftCertificateProvider implements PaymentProvider {
+public class GiftCertificateProvider implements
+        Payable,
+        PaymentStatusReader,
+        Refundable {
 
     @Override
     public PaymentMethod method() {
@@ -29,30 +33,5 @@ public class GiftCertificateProvider implements PaymentProvider {
     @Override
     public void refund(Long paymentId) {
         // возврат на сертификат
-    }
-
-    @Override
-    public void hold() {
-        throw new UnsupportedOperationException("Hold is not supported by gift certificate");
-    }
-
-    @Override
-    public void capture() {
-        throw new UnsupportedOperationException("Capture is not supported by gift certificate");
-    }
-
-    @Override
-    public void cancelHold() {
-        throw new UnsupportedOperationException("Cancel hold is not supported by gift certificate");
-    }
-
-    @Override
-    public void saveCard() {
-        throw new UnsupportedOperationException("Save card is not supported by gift certificate");
-    }
-
-    @Override
-    public void chargeRecurring() {
-        throw new UnsupportedOperationException("Recurring payments are not supported by gift certificate");
     }
 }

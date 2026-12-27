@@ -6,10 +6,14 @@ import org.springframework.stereotype.Component;
 
 /**
  * Провайдер оплаты при получении. Поддерживает оплату и статус.
- * Автоматический возврат через платёжного провайдера не предоставляется.
+ * Автоматический возврат через платёжного провайдера
+ * не предоставляется — интерфейс {@code Refundable}
+ * не реализуется, заглушек нет.
  */
 @Component
-public class CashOnDeliveryProvider implements PaymentProvider {
+public class CashOnDeliveryProvider implements
+        Payable,
+        PaymentStatusReader {
 
     @Override
     public PaymentMethod method() {
@@ -24,35 +28,5 @@ public class CashOnDeliveryProvider implements PaymentProvider {
     @Override
     public PaymentStatus getStatus(Long paymentId) {
         return PaymentStatus.PAID;
-    }
-
-    @Override
-    public void refund(Long paymentId) {
-        throw new UnsupportedOperationException("Automatic refund is not supported by cash on delivery");
-    }
-
-    @Override
-    public void hold() {
-        throw new UnsupportedOperationException("Hold is not supported by cash on delivery");
-    }
-
-    @Override
-    public void capture() {
-        throw new UnsupportedOperationException("Capture is not supported by cash on delivery");
-    }
-
-    @Override
-    public void cancelHold() {
-        throw new UnsupportedOperationException("Cancel hold is not supported by cash on delivery");
-    }
-
-    @Override
-    public void saveCard() {
-        throw new UnsupportedOperationException("Save card is not supported by cash on delivery");
-    }
-
-    @Override
-    public void chargeRecurring() {
-        throw new UnsupportedOperationException("Recurring payments are not supported by cash on delivery");
     }
 }

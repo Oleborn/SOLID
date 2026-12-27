@@ -5,12 +5,19 @@ import devforge.isp.payment.dictionary.PaymentStatus;
 import org.springframework.stereotype.Component;
 
 /**
- * Провайдер банковских карт. Поддерживает все операции: оплату, статус,
- * возврат, заморозку, списание, отмену заморозки, сохранение карты
+ * Провайдер банковских карт. Поддерживает все возможности:
+ * оплату, статус, возврат, заморозку, сохранение карты
  * и рекуррентные платежи.
  */
 @Component
-public class CardPaymentProvider implements PaymentProvider {
+public class CardPaymentProvider implements
+        Payable,
+        PaymentStatusReader,
+        Refundable,
+        Holdable,
+        CardStorable,
+        RecurringChargeable
+{
 
     @Override
     public PaymentMethod method() {
