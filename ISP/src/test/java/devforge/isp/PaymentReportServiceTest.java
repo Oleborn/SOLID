@@ -1,26 +1,25 @@
 package devforge.isp;
 
 import devforge.isp.payment.dictionary.PaymentMethod;
-import devforge.isp.payment.provider.FakePaymentProvider;
+import devforge.isp.payment.provider.FakePaymentStatusReader;
 import devforge.isp.payment.service.PaymentReportService;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Тесты {@link PaymentReportService} с ручной тестовой реализацией
- * {@link FakePaymentProvider}.
+ * {@link FakePaymentStatusReader}.
  *
- * <p>Демонстрирует проблему: сервису нужен только {@code getStatus()},
- * но тестовая реализация вынуждена предоставлять весь широкий контракт.</p>
+ * <p>После рефакторинга (блок 3.4) тест использует только узкий
+ * контракт {@code PaymentStatusReader} — два метода вместо девяти.</p>
  */
 class PaymentReportServiceTest {
 
     private final PaymentReportService service =
-            new PaymentReportService(List.of(new FakePaymentProvider()));
+            new PaymentReportService(List.of(new FakePaymentStatusReader()));
 
     @Test
     void generatesReportForKnownPaymentMethod() {
@@ -30,8 +29,10 @@ class PaymentReportServiceTest {
 
     @Test
     void throwsForUnknownPaymentMethod() {
+        // FakePaymentStatusReader зарегистрирован только для CARD.
+        // SBP — не зарегистрирован, должен упасть.
         assertThatThrownBy(() -> service.generateReport(1L, PaymentMethod.SBP))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Unknown payment method");
+                .hasMessageContaining("Payment method is not supported");
     }
 }
