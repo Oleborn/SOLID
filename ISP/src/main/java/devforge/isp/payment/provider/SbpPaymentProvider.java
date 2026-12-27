@@ -53,4 +53,9 @@ public class SbpPaymentProvider implements PaymentProvider {
     public void saveCard() {
         throw new UnsupportedOperationException("Save card is not supported by SBP");
     }
+
+    @Override
+    public void chargeRecurring() {
+        throw new UnsupportedOperationException("Recurring payments are not supported by SBP");
+    }
 }

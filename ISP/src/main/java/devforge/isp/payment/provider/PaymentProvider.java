@@ -31,4 +31,9 @@ public interface PaymentProvider {
     void cancelHold();
 
     void saveCard();
+
+    /**
+     * Рекуррентное списание (новое бизнес-требование, блок 1.2).
+     */
+    void chargeRecurring();
 }

@@ -50,4 +50,9 @@ public class CashOnDeliveryProvider implements PaymentProvider {
     public void saveCard() {
         throw new UnsupportedOperationException("Save card is not supported by cash on delivery");
     }
+
+    @Override
+    public void chargeRecurring() {
+        throw new UnsupportedOperationException("Recurring payments are not supported by cash on delivery");
+    }
 }

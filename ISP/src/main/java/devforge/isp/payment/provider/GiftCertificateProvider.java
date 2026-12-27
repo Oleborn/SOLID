@@ -50,4 +50,9 @@ public class GiftCertificateProvider implements PaymentProvider {
     public void saveCard() {
         throw new UnsupportedOperationException("Save card is not supported by gift certificate");
     }
+
+    @Override
+    public void chargeRecurring() {
+        throw new UnsupportedOperationException("Recurring payments are not supported by gift certificate");
+    }
 }

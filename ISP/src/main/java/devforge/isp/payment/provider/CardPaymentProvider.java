@@ -6,7 +6,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Провайдер банковских карт. Поддерживает все операции: оплату, статус,
- * возврат, заморозку, списание, отмену заморозки и сохранение карты.
+ * возврат, заморозку, списание, отмену заморозки, сохранение карты
+ * и рекуррентные платежи.
  */
 @Component
 public class CardPaymentProvider implements PaymentProvider {
@@ -49,5 +50,10 @@ public class CardPaymentProvider implements PaymentProvider {
     @Override
     public void saveCard() {
         // сохранение платёжных данных карты
+    }
+
+    @Override
+    public void chargeRecurring() {
+        // рекуррентное списание по сохранённой карте
     }
 }
